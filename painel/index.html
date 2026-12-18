@@ -27,7 +27,7 @@
   .login-card h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:2.2rem;font-weight:700;color:var(--wine-d);line-height:1.05}
   .login-card p.sub{color:var(--mute);font-size:.95rem;margin:6px 0 22px}
   .login-card form{display:flex;flex-direction:column;gap:10px}
-  .login-card input{width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:0 14px;font-size:1.05rem;letter-spacing:.06em;text-align:center;color:var(--ink);outline:none;text-transform:uppercase}
+  .login-card input{width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:0 14px;font-size:1.05rem;letter-spacing:.04em;text-align:center;color:var(--ink);outline:none}
   .login-card input:focus{border-color:var(--wine);box-shadow:0 0 0 4px rgba(90,26,37,.12)}
   .login-card button[type=submit]{height:50px;border:0;border-radius:12px;background:var(--wine);color:#fff8ec;font-weight:800;font-size:1rem;letter-spacing:.02em;transition:background .15s}
   .login-card button[type=submit]:hover{background:var(--wine-l)}
@@ -144,8 +144,8 @@
     <h1>Painel do Hinário</h1>
     <p class="sub">Estatísticas de utilização da app</p>
     <form id="login-form" autocomplete="off">
-      <label class="sr" for="key">Código de acesso</label>
-      <input id="key" name="key" type="password" placeholder="Código de acesso" autocomplete="current-password" required>
+      <label class="sr" for="key">Palavra-passe</label>
+      <input id="key" name="key" type="password" placeholder="Palavra-passe" autocomplete="current-password" required>
       <div class="login-err" id="login-err" role="alert"></div>
       <button type="submit" id="login-btn">Entrar</button>
     </form>
@@ -225,10 +225,13 @@
 <script>
 (function () {
   'use strict';
-  var SUPA = 'https://mkigaykrqvlbnfmvtzed.supabase.co/rest/v1';
+  var BASE = 'https://mkigaykrqvlbnfmvtzed.supabase.co';
+  var SUPA = BASE + '/rest/v1';
+  var AUTH = BASE + '/auth/v1';
   var KEY = 'sb_publishable_7utm6WAXYjHTBBwSDGsnYQ_U3OpnOK4';
-  var LS_KEY = 'painel-key';
-  var state = { key: '', days: 30, data: null, fetchedAt: 0, busy: false };
+  var EMAIL = 'painel@hinario-evangelico.app';
+  var LS_KEY = 'painel-sess';
+  var state = { sess: null, days: 30, data: null, fetchedAt: 0, busy: false };
 
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) {
@@ -406,24 +409,68 @@
     b.classList.toggle('show', !!msg);
   }
 
-  function api(days) {
-    return fetch(SUPA + '/rpc/painel_stats', {
+  function authErr(msg) { var e = new Error(msg || 'auth'); e.code = 'auth'; return e; }
+  function saveSess(d) {
+    state.sess = { access: d.access_token, refresh: d.refresh_token, exp: d.expires_at || Math.floor(Date.now() / 1000) + (d.expires_in || 3600) };
+    try { sessionStorage.setItem(LS_KEY, JSON.stringify(state.sess)); } catch (e) {}
+  }
+  function clearSess() {
+    state.sess = null;
+    try { sessionStorage.removeItem(LS_KEY); } catch (e) {}
+  }
+
+  function signIn(password) {
+    return fetch(AUTH + '/token?grant_type=password', {
       method: 'POST',
-      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_key: state.key, p_days: days }),
+      headers: { apikey: KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: EMAIL, password: password }),
     }).then(function (res) {
-      if (res.status === 401 || res.status === 403 || res.status === 400) {
-        var err = new Error('auth');
-        err.code = 'auth';
-        throw err;
-      }
+      return res.json().catch(function () { return {}; }).then(function (d) {
+        if (res.ok && d.access_token) { saveSess(d); return d; }
+        if (res.status === 429 || d.error_code === 'over_request_rate_limit') { var e = new Error('rate'); e.code = 'rate'; throw e; }
+        if (res.status === 400 || res.status === 401) throw authErr('bad');
+        throw new Error('http ' + res.status);
+      });
+    });
+  }
+
+  function refresh() {
+    if (!state.sess || !state.sess.refresh) return Promise.reject(authErr('expired'));
+    return fetch(AUTH + '/token?grant_type=refresh_token', {
+      method: 'POST',
+      headers: { apikey: KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: state.sess.refresh }),
+    }).then(function (res) {
+      if (res.status === 400 || res.status === 401) { clearSess(); throw authErr('expired'); }
+      if (!res.ok) throw new Error('http ' + res.status);
+      return res.json().then(function (d) {
+        if (!d.access_token) { clearSess(); throw authErr('expired'); }
+        saveSess(d);
+        return d;
+      });
+    });
+  }
+
+  function api(days, retried) {
+    if (!state.sess) return Promise.reject(authErr('expired'));
+    var now = Math.floor(Date.now() / 1000);
+    var pre = !retried && state.sess.exp && state.sess.exp - now < 60 ? refresh() : Promise.resolve();
+    return pre.then(function () {
+      return fetch(SUPA + '/rpc/painel_stats', {
+        method: 'POST',
+        headers: { apikey: KEY, Authorization: 'Bearer ' + state.sess.access, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_days: days }),
+      });
+    }).then(function (res) {
+      if (res.status === 401 && !retried) return refresh().then(function () { return api(days, true); });
+      if (res.status === 401 || res.status === 403) { clearSess(); throw authErr('expired'); }
       if (!res.ok) throw new Error('http ' + res.status);
       return res.json();
     });
   }
 
   function load(silent) {
-    if (state.busy) return Promise.resolve();
+    if (state.busy || !state.sess) return Promise.resolve();
     state.busy = true;
     $('refresh').disabled = true;
     $('dash').classList.toggle('loading', !silent && !state.data);
@@ -433,11 +480,11 @@
       showBanner('');
     }).catch(function (err) {
       if (err && err.code === 'auth') {
-        sessionStorage.removeItem(LS_KEY);
-        state.key = '';
+        clearSess();
+        state.data = null;
         $('dash').hidden = true;
         $('login').hidden = false;
-        $('login-err').textContent = 'Código inválido ou expirado. Tenta outra vez.';
+        $('login-err').textContent = 'Sessão expirada. Entra outra vez.';
       } else {
         showBanner('Não foi possível actualizar agora. Verifica a ligação à internet.');
       }
@@ -465,20 +512,21 @@
 
   $('login-form').addEventListener('submit', function (ev) {
     ev.preventDefault();
-    var val = $('key').value.trim().toUpperCase();
+    var val = $('key').value.trim();
     if (!val) return;
     $('login-err').textContent = '';
     $('login-btn').disabled = true;
     $('login-btn').textContent = 'A entrar…';
-    state.key = val;
-    api(state.days).then(function (data) {
-      sessionStorage.setItem(LS_KEY, val);
+    signIn(val).then(function () {
       $('key').value = '';
       openDash();
-      render(data);
     }).catch(function (err) {
-      state.key = '';
-      $('login-err').textContent = err && err.code === 'auth' ? 'Código errado. Confirma e tenta de novo.' : 'Sem ligação ao servidor. Tenta de novo.';
+      var code = err && err.code;
+      $('login-err').textContent = code === 'rate'
+        ? 'Demasiadas tentativas. Aguarda alguns minutos e tenta de novo.'
+        : code === 'auth'
+          ? 'Palavra-passe errada. Confirma e tenta de novo.'
+          : 'Sem ligação ao servidor. Tenta de novo.';
     }).finally(function () {
       $('login-btn').disabled = false;
       $('login-btn').textContent = 'Entrar';
@@ -496,29 +544,39 @@
   $('refresh').addEventListener('click', function () { load(true); });
 
   $('logout').addEventListener('click', function () {
-    sessionStorage.removeItem(LS_KEY);
-    state.key = '';
+    var s = state.sess;
+    clearSess();
     state.data = null;
     $('dash').hidden = true;
     $('login').hidden = false;
     $('login-err').textContent = '';
+    $('key').value = '';
     $('key').focus();
+    if (s && s.access) {
+      fetch(AUTH + '/logout', {
+        method: 'POST',
+        headers: { apikey: KEY, Authorization: 'Bearer ' + s.access, 'Content-Type': 'application/json' },
+        body: '{}',
+        keepalive: true,
+      }).catch(function () {});
+    }
   });
 
-  var saved = sessionStorage.getItem(LS_KEY);
-  if (saved) {
-    state.key = saved;
+  var saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(LS_KEY) || 'null'); } catch (e) {}
+  if (saved && saved.access && saved.refresh) {
+    state.sess = saved;
     openDash();
   } else {
     $('key').focus();
   }
 
   setInterval(function () {
-    if (state.key && !document.hidden) load(true);
+    if (state.sess && !document.hidden) load(true);
   }, 30000);
   setInterval(updateStamp, 15000);
   window.addEventListener('online', function () {
-    if (state.key) load(true);
+    if (state.sess) load(true);
   });
 })();
 </script>

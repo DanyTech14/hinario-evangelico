@@ -150,9 +150,16 @@ O `sw.js` guarda em cache todos os ficheiros listados em `PRECACHE` (cache-first
 
 A app regista visitas anónimas (sem cookies, sem dados pessoais) através de `js/analytics.js`: cada dispositivo recebe um identificador aleatório guardado em `localStorage` (`hinario-vid`), e os eventos (página aberta, hino, tema, liturgia, instalação) ficam em fila offline até haver internet. Quando há ligação, são enviados em lote para a função `api/track.js` (`POST /api/track`), que acrescenta país/cidade (cabeçalhos geográficos da Vercel) e dispositivo/navegador/sistema (a partir do *user agent*) e grava na tabela `public.analytics_events` do Supabase através da função SQL `registar_eventos` (idempotente por `eid`).
 
-O painel de consulta é uma página estática fora da app — **`/painel/`** —, não ligada em lado nenhum, marcada com `noindex, nofollow` (meta tag + cabeçalho `X-Robots-Tag` no `vercel.json`), não pré-cacheada no service worker e protegida por código de acesso. O acesso aos dados é feito pela função SQL `painel_stats(p_key, p_days)` (SECURITY DEFINER), que só responde se o código corresponder ao hash SHA-256 guardado na tabela privada `public.painel_config`; em caso de erro devolve `unauthorized`. Mostra: pessoas e visualizações por período (7/14/30/90 dias), hinos mais abertos, países e cidades, dispositivos, sistemas, navegadores, línguas, temas, liturgia, páginas, origem do acesso e últimas visitas. Actualiza sozinho a cada 30 s.
+O painel de consulta é uma página estática fora da app — **`/painel/`** —, não ligada em lado nenhum, não pré-cacheada no service worker e protegida por autenticação real do Supabase Auth:
 
-Para mudar o código de acesso, gera o hash SHA-256 do novo código (ex.: `python -c "import hashlib;print(hashlib.sha256(b'NOVO-CODIGO').hexdigest())"`) e actualiza `public.painel_config` (`where key = 'stats_key_sha256'`).
+- Existe um único utilizador (email interno `painel@hinario-evangelico.app`), criado em `auth.users` com palavra-passe em bcrypt. O login é feito directamente contra `/auth/v1/token?grant_type=password` com a chave publicável; o Supabase aplica os seus limites de tentativas (rate limit) e devolve um JWT de sessão de curta duração (1 h) com *refresh token*.
+- A função SQL `painel_stats(p_days)` já não aceita código: valida `auth.uid()` contra o UUID desse utilizador e só está executável por `authenticated` (revogada a `anon`/`public`). A tabela `public.analytics_events` tem RLS activo sem políticas de leitura, por isso `anon` não consegue ler nada directamente.
+- A página guarda a sessão apenas em `sessionStorage` (fecha com o separador), renova o token automaticamente e o botão **Sair** revoga a sessão no Supabase.
+- Cabeçalhos no `vercel.json` para `/painel*`: `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` e uma `Content-Security-Policy` restritiva (só inline script/style, fontes e ícones locais, e ligações ao Supabase). Nada disto afecta as rotas da app principal.
+
+O painel mostra: pessoas e visualizações por período (7/14/30/90 dias), hinos mais abertos, países e cidades, dispositivos, sistemas, navegadores, línguas, temas, liturgia, páginas, origem do acesso e últimas visitas. Actualiza sozinho a cada 30 s.
+
+Para mudar a palavra-passe do painel, actualiza `auth.users.encrypted_password` (via SQL: `extensions.crypt('NOVA-PALAVRA-PASSE', extensions.gen_salt('bf', 10))`) ou usa a API de autenticação do Supabase.
 
 ## Créditos
 
