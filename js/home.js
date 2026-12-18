@@ -124,7 +124,7 @@ export function renderHome(root) {
     const slice = list.slice(0, st.shown);
     const parts = [];
     if (st.lang !== 'Todos') parts.push(st.lang);
-    if (st.favOnly) parts.push('favoritos');
+    if (st.favOnly) parts.push('Favoritos');
     if (q) parts.push(`“${q}”`);
     titleEl.textContent = parts.length ? parts.join(' · ') : 'Todos os hinos';
     countEl.textContent = list.length === 1 ? '1 hino' : `${fmt(list.length)} hinos`;

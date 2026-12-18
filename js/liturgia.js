@@ -49,7 +49,7 @@ let litLangPref = null;
 
 export function renderLiturgia(root) {
   document.title = 'Liturgia — Hinário Evangélico';
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   const salmoLangs = SALMO_LANGS.filter((l) => S.lit.some((x) => x.type === 'salmo' && x.language === l));
   const initial = litLangPref || 'Português';
   const st = { lang: salmoLangs.includes(initial) ? initial : 'Português' };
@@ -181,7 +181,7 @@ function bodyHtml(item) {
 export function renderLiturgiaItem(root, idRaw) {
   const id = decodeURIComponent(idRaw);
   const item = S.litById.get(id);
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   if (!item) {
     document.title = 'Liturgia — Hinário Evangélico';
     root.innerHTML = `
@@ -209,6 +209,7 @@ export function renderLiturgiaItem(root, idRaw) {
       <a class="icon-btn" href="#/liturgia" aria-label="Voltar à liturgia">${ICON.back}</a>
       <div class="bar-title"><span class="bar-num">${esc(typeLabel)}</span></div>
       <div class="bar-tools">
+        <button type="button" class="icon-btn" data-action="theme-menu" aria-label="Tema de leitura" title="Tema">${ICON.palette}</button>
         ${isLong ? `<button type="button" class="icon-btn fs-btn" id="fs-down" aria-label="Diminuir letra"><span class="fs-a small">A</span><span class="fs-sign">−</span></button>
         <button type="button" class="icon-btn fs-btn" id="fs-up" aria-label="Aumentar letra"><span class="fs-a big">A</span><span class="fs-sign">+</span></button>` : ''}
       </div>
@@ -225,13 +226,25 @@ export function renderLiturgiaItem(root, idRaw) {
       <nav class="pager" aria-label="Textos próximos">
         ${
           prev
-            ? `<a class="pager-link prev" href="#/liturgia/${encodeURIComponent(prev.id)}"><span class="pager-dir">${ICON.left}<span>Anterior</span></span><span class="pager-title">${esc(prev.title)}</span></a>`
-            : '<span class="pager-link disabled"></span>'
+            ? `<a class="pager-link prev${next ? '' : ' solo'}" href="#/liturgia/${encodeURIComponent(prev.id)}" rel="prev">
+                <span class="pager-ico" aria-hidden="true">${ICON.left}</span>
+                <span class="pager-body">
+                  <span class="pager-dir">Anterior</span>
+                  <span class="pager-title">${esc(prev.title)}</span>
+                </span>
+              </a>`
+            : ''
         }
         ${
           next
-            ? `<a class="pager-link next" href="#/liturgia/${encodeURIComponent(next.id)}"><span class="pager-dir"><span>Seguinte</span>${ICON.right}</span><span class="pager-title">${esc(next.title)}</span></a>`
-            : '<span class="pager-link disabled"></span>'
+            ? `<a class="pager-link next${prev ? '' : ' solo'}" href="#/liturgia/${encodeURIComponent(next.id)}" rel="next">
+                <span class="pager-ico" aria-hidden="true">${ICON.right}</span>
+                <span class="pager-body">
+                  <span class="pager-dir">Seguinte</span>
+                  <span class="pager-title">${esc(next.title)}</span>
+                </span>
+              </a>`
+            : ''
         }
       </nav>
       <p class="hymn-foot">Hinário Evangélico · Liturgia</p>

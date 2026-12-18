@@ -43,7 +43,7 @@ export function renderHymn(root, code, num) {
     renderMissing(root, 'Hino');
     return;
   }
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   setLastHymn(lang, hymn.number);
   document.title = `${hymn.number}. ${hymn.title} — Hinário Evangélico`;
 
@@ -66,7 +66,7 @@ export function renderHymn(root, code, num) {
         <button type="button" class="icon-btn fs-btn" id="fs-down" aria-label="Diminuir letra" title="Diminuir letra"><span class="fs-a small">A</span><span class="fs-sign">−</span></button>
         <button type="button" class="icon-btn fs-btn" id="fs-up" aria-label="Aumentar letra" title="Aumentar letra"><span class="fs-a big">A</span><span class="fs-sign">+</span></button>
         <button type="button" class="icon-btn" data-action="theme-menu" aria-label="Tema de leitura" title="Tema">${ICON.palette}</button>
-        <a class="icon-btn" href="${shareHash(lang, hymn.number)}" aria-label="Partilhar imagem" title="Partilhar imagem">${ICON.share}</a>
+        <a class="icon-btn bar-share" href="${shareHash(lang, hymn.number)}" aria-label="Partilhar imagem" title="Partilhar imagem">${ICON.share}</a>
         <button type="button" class="icon-btn" id="focus-btn" aria-label="Modo concentração" title="Modo concentração">${ICON.focus}</button>
       </div>
     </header>
@@ -95,13 +95,25 @@ export function renderHymn(root, code, num) {
       <nav class="pager" aria-label="Hinos próximos">
         ${
           prev
-            ? `<a class="pager-link prev" href="${hymnHash(lang, prev.number)}"><span class="pager-dir">${ICON.left}<span>Anterior</span></span><span class="pager-num">${esc(prev.number)}</span><span class="pager-title">${esc(prev.title)}</span></a>`
-            : '<span class="pager-link disabled"></span>'
+            ? `<a class="pager-link prev${next ? '' : ' solo'}" href="${hymnHash(lang, prev.number)}" rel="prev">
+                <span class="pager-ico" aria-hidden="true">${ICON.left}</span>
+                <span class="pager-body">
+                  <span class="pager-line"><span class="pager-dir">Anterior</span><span class="pager-num">${esc(prev.number)}</span></span>
+                  <span class="pager-title">${esc(prev.title)}</span>
+                </span>
+              </a>`
+            : ''
         }
         ${
           next
-            ? `<a class="pager-link next" href="${hymnHash(lang, next.number)}"><span class="pager-dir"><span>Seguinte</span>${ICON.right}</span><span class="pager-num">${esc(next.number)}</span><span class="pager-title">${esc(next.title)}</span></a>`
-            : '<span class="pager-link disabled"></span>'
+            ? `<a class="pager-link next${prev ? '' : ' solo'}" href="${hymnHash(lang, next.number)}" rel="next">
+                <span class="pager-ico" aria-hidden="true">${ICON.right}</span>
+                <span class="pager-body">
+                  <span class="pager-line"><span class="pager-dir">Seguinte</span><span class="pager-num">${esc(next.number)}</span></span>
+                  <span class="pager-title">${esc(next.title)}</span>
+                </span>
+              </a>`
+            : ''
         }
       </nav>
       <p class="hymn-foot">Hinário Evangélico · ${esc(hymn.language)}</p>
@@ -578,7 +590,7 @@ export function renderShare(root, code, num) {
     return;
   }
   document.title = `Partilhar ${hymn.number}. ${hymn.title} — Hinário Evangélico`;
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   const blocks = parseStanzas(hymn.body);
   const state = {
     theme: 'areia',

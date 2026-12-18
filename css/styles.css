@@ -17,7 +17,7 @@ html[data-theme='areia'] {
   --card-2: #f0ebe3;
   --fg: #322a20;
   --fg-soft: #6b5c4a;
-  --fg-mute: #94856f;
+  --fg-mute: #766a59;
   --accent: #8b7355;
   --accent-strong: #6e583f;
   --accent-soft: #efe7da;
@@ -46,7 +46,7 @@ html[data-theme='sepia'] {
   --card-2: #ecdfc6;
   --fg: #3a2a17;
   --fg-soft: #6d5738;
-  --fg-mute: #977f5c;
+  --fg-mute: #79664a;
   --accent: #9c6b3f;
   --accent-strong: #7a4f2b;
   --accent-soft: #f0e1c6;
@@ -57,7 +57,7 @@ html[data-theme='sepia'] {
   --header-fg: #fbf1e0;
   --header-mute: #e0c2a6;
   --gold: #ecc389;
-  --chorus: #5d7642;
+  --chorus: #566d3d;
   --chorus-bg: #eef0dc;
   --mark: #ffdf8f;
   --mark-fg: #3d260c;
@@ -75,7 +75,7 @@ html[data-theme='salvia'] {
   --card-2: #e4ece0;
   --fg: #263224;
   --fg-soft: #4f604c;
-  --fg-mute: #7c8f78;
+  --fg-mute: #637260;
   --accent: #5e7d59;
   --accent-strong: #3f5c3c;
   --accent-soft: #e2ecdf;
@@ -425,8 +425,8 @@ mark {
   flex: none;
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   margin: 5px 5px 0 0;
   border-radius: 12px;
   color: var(--fg-mute);
@@ -580,8 +580,8 @@ html[data-theme='noite'] .star-btn.on {
 .search-clear {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 12px;
   color: var(--fg-soft);
 }
@@ -920,8 +920,8 @@ html[data-theme='noite'] .fab {
   flex: none;
   display: inline-grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 12px;
   color: inherit;
   transition: background 0.15s, color 0.15s;
@@ -935,8 +935,8 @@ html[data-theme='noite'] .fab {
 }
 .bar-tools .star-btn {
   margin: 0;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   background: none;
   color: var(--header-mute);
 }
@@ -949,6 +949,7 @@ html[data-theme='noite'] .fab {
 }
 .fs-btn {
   width: auto;
+  min-width: 44px;
   padding: 0 7px;
   gap: 1px;
   display: inline-flex;
@@ -1066,7 +1067,7 @@ html[data-theme='noite'] .hymn-num {
 .hymn-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px;
+  gap: 8px;
   margin: 2px 0 0 -10px;
 }
 .text-btn {
@@ -1149,36 +1150,88 @@ html[data-theme='noite'] .stanza-num {
 
 .pager {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
-  margin-top: 36px;
+  margin-top: 40px;
+}
+@media (min-width: 560px) {
+  .pager {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
 }
 .pager-link {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 12px;
   min-width: 0;
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--card);
   box-shadow: var(--shadow);
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.12s, background-color 0.15s;
 }
 .pager-link:hover {
   border-color: var(--accent);
+  box-shadow: var(--shadow-lg);
+}
+.pager-link:active {
+  transform: scale(0.985);
 }
 .pager-link.next {
-  align-items: flex-end;
+  flex-direction: row-reverse;
   text-align: right;
 }
-.pager-link.disabled {
-  visibility: hidden;
+.pager-link.solo {
+  grid-column: 1 / -1;
+}
+.pager-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  transition: background-color 0.15s, color 0.15s, transform 0.15s;
+}
+.pager-ico .ico {
+  width: 20px;
+  height: 20px;
+}
+.pager-link:hover .pager-ico {
+  background: var(--accent-strong);
+  color: #fff;
+  transform: translateX(-2px);
+}
+.pager-link.next:hover .pager-ico {
+  transform: translateX(2px);
+}
+html[data-theme='noite'] .pager-ico {
+  color: var(--accent);
+}
+html[data-theme='noite'] .pager-link:hover .pager-ico {
+  background: var(--accent);
+  color: #1a1510;
+}
+.pager-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pager-line {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.pager-link.next .pager-line {
+  justify-content: flex-end;
 }
 .pager-dir {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.09em;
@@ -1188,21 +1241,17 @@ html[data-theme='noite'] .stanza-num {
 html[data-theme='noite'] .pager-dir {
   color: var(--accent);
 }
-.pager-dir .ico {
-  width: 15px;
-  height: 15px;
-}
 .pager-num {
   font-family: var(--font-serif);
   font-weight: 700;
-  font-size: 1.5rem;
-  line-height: 1.1;
+  font-size: 1.3rem;
+  line-height: 1;
   color: var(--fg);
 }
 .pager-title {
   font-family: var(--font-serif);
   font-weight: 500;
-  font-size: 1.05rem;
+  font-size: 1.06rem;
   line-height: 1.25;
   color: var(--fg-soft);
   overflow-wrap: anywhere;
@@ -1231,7 +1280,7 @@ html[data-theme='noite'] .pager-dir {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 40px;
+  height: 44px;
   padding: 0 14px 0 10px;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
@@ -2136,7 +2185,7 @@ html[data-theme='noite'] .kp-miss {
 }
 .toast-btn {
   flex: none;
-  height: 32px;
+  height: 36px;
   padding: 0 12px;
   border-radius: 10px;
   background: var(--gold);
@@ -2148,8 +2197,8 @@ html[data-theme='noite'] .kp-miss {
   flex: none;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   border-radius: 8px;
   color: rgba(246, 239, 228, 0.72);
 }
@@ -2199,8 +2248,8 @@ html[data-theme='noite'] .kp-miss {
   color: var(--fg-mute);
 }
 .install-bar .icon-btn {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   color: var(--fg-mute);
 }
 .install-bar .icon-btn:hover {
@@ -2217,6 +2266,42 @@ body.has-install-bar #toast {
   bottom: calc(92px + env(safe-area-inset-bottom));
 }
 
+/* ---------- touch targets ---------- */
+.chip,
+.quick,
+.swatch,
+.text-btn,
+.btn.small,
+.toast-btn,
+.toast-x,
+.cat-chip {
+  position: relative;
+}
+.chip::after,
+.quick::after,
+.swatch::after,
+.text-btn::after,
+.btn.small::after,
+.toast-btn::after,
+.toast-x::after,
+.cat-chip::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.chip.small::after {
+  inset: -6px -2px;
+}
+.cat-chip::after {
+  inset: -9px 0;
+}
+
+@media (max-width: 520px) {
+  .bar-share {
+    display: none;
+  }
+}
+
 /* ---------- small screens ---------- */
 @media (max-width: 400px) {
   .hymn-sheet,
@@ -2227,10 +2312,6 @@ body.has-install-bar #toast {
   .hymn-bar {
     padding-left: 2px;
     padding-right: 2px;
-  }
-  .icon-btn {
-    width: 38px;
-    height: 38px;
   }
   .fs-btn {
     padding: 0 6px;

@@ -2,7 +2,7 @@ import { S, LANGS, ICON, esc, norm, highlight, hymnHash, temaHash, homeLangOrder
 
 export function renderTemas(root) {
   document.title = 'Temas — Hinário Evangélico';
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   let q = '';
   const langs = homeLangOrder().filter((l) => S.langCounts.has(l));
   let lang = langs.includes('Português') ? 'Português' : langs[0] || 'Todos';
@@ -92,7 +92,7 @@ export function renderTemas(root) {
 export function renderTema(root, slugRaw) {
   const slug = decodeURIComponent(slugRaw);
   const theme = S.themeBySlug.get(slug);
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   if (!theme) {
     document.title = 'Tema não encontrado — Hinário Evangélico';
     root.innerHTML = `

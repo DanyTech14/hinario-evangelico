@@ -1,6 +1,6 @@
 /* Service worker — offline-first precache for the Hinário Evangélico PWA.
    Bump VERSION whenever any precached asset changes so clients pick up the update. */
-const VERSION = 'hinario-v7';
+const VERSION = 'hinario-v8';
 const PRECACHE = [
   './',
   'index.html',

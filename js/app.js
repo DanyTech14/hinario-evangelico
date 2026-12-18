@@ -48,7 +48,7 @@ function render() {
   document.title = 'Hinário Evangélico';
   const { segs, query } = parseHash();
   const r = segs[0] || '';
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 
   if (r === 'hino' && segs[1] && segs[2]) {
     currentCleanup = renderHymn(app, segs[1], segs[2]);
@@ -175,6 +175,8 @@ function openThemeMenu() {
       b.addEventListener('click', () => {
         setTheme(b.dataset.theme);
         draw();
+        const active = back.querySelector('.theme-opt.active');
+        if (active) active.focus({ preventScroll: true });
       })
     );
   };
@@ -196,6 +198,8 @@ function openThemeMenu() {
   document.addEventListener('keydown', onKey);
   modalRoot.appendChild(back);
   draw();
+  const closeBtn = back.querySelector('[data-close]');
+  if (closeBtn) closeBtn.focus({ preventScroll: true });
 }
 
 // ---------------------------------------------------------------------------
@@ -318,6 +322,8 @@ function openInstallHelp() {
   document.addEventListener('keydown', onKey);
   document.body.classList.add('modal-open');
   modalRoot.appendChild(back);
+  const closeBtn = back.querySelector('[data-close]');
+  if (closeBtn) closeBtn.focus({ preventScroll: true });
 }
 
 window.addEventListener('beforeinstallprompt', (e) => {
