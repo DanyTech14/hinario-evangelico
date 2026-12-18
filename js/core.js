@@ -43,7 +43,6 @@ export const S = {
   favs: new Set(),
   home: { q: '', lang: 'Português', favOnly: false, shown: 60 },
   lastHymn: null,
-  navCount: 0,
 };
 
 // ---------- storage ----------
@@ -249,9 +248,6 @@ export function temaHash(slug) {
 export function go(hash) {
   if (location.hash === hash) window.dispatchEvent(new HashChangeEvent('hashchange'));
   else location.hash = hash;
-}
-export function backHref() {
-  return S.navCount > 0 ? null : '#/';
 }
 
 // ---------- toast ----------

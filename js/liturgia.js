@@ -206,7 +206,6 @@ export function renderLiturgiaItem(root, idRaw) {
 
   root.innerHTML = `
     <header class="hymn-bar" id="hymn-bar">
-      <a class="icon-btn" href="#/liturgia" aria-label="Voltar à liturgia">${ICON.back}</a>
       <a class="icon-btn" href="#/" aria-label="Início" title="Início">${ICON.home}</a>
       <div class="bar-title"><span class="bar-num">${esc(typeLabel)}</span></div>
       <div class="bar-tools">

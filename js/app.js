@@ -1,6 +1,6 @@
 import {
   S, THEMES, ICON, esc, loadPrefs, loadHymns, loadLiturgia, applyTheme, getTheme, setTheme,
-  toggleFav, isFav, toast, go, hymnHash,
+  toggleFav, isFav, toast, hymnHash,
 } from './core.js';
 import { renderHome } from './home.js';
 import { renderHymn, renderShare, renderMissing } from './hymn.js';
@@ -27,11 +27,6 @@ function parseHash() {
 function closeModals() {
   modalRoot.innerHTML = '';
   document.body.classList.remove('modal-open');
-}
-
-function goBack() {
-  if (S.navCount > 0) history.back();
-  else go('#/');
 }
 
 function render() {
@@ -88,7 +83,6 @@ function render() {
 }
 
 function onHashChange() {
-  S.navCount++;
   render();
 }
 
@@ -110,12 +104,6 @@ document.addEventListener('click', (e) => {
   if (themeBtn) {
     e.preventDefault();
     openThemeMenu();
-    return;
-  }
-  const backBtn = e.target.closest('[data-action="back"]');
-  if (backBtn) {
-    e.preventDefault();
-    goBack();
     return;
   }
   const installBtn = e.target.closest('[data-action="install"]');
