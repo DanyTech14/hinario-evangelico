@@ -128,8 +128,8 @@ O `sw.js` guarda em cache todos os ficheiros listados em `PRECACHE` (cache-first
 
 ## Publicação
 
-- **Vercel** — alojamento estático do PWA. O `vercel.json` define cabeçalhos de revalidação para `sw.js`, `index.html`, `manifest.webmanifest` e `data/*.json`; o `.vercelignore` mantém fora do deploy os scripts, os ficheiros extraídos e os dumps de referência.
-- **Supabase** — base de dados/API de conteúdo (o catálogo de hinos e liturgia), preparada para futuras sincronizações e pesquisa online.
+- **App na Vercel** — <https://hinario-evangelico-one.vercel.app/>. O projecto está ligado ao repositório GitHub: cada push para `main` faz um novo deploy de produção automaticamente. O `vercel.json` define cabeçalhos de revalidação para `sw.js`, `index.html`, `manifest.webmanifest` e `data/*.json`; o `.vercelignore` mantém fora do deploy os scripts, os ficheiros extraídos e os dumps de referência.
+- **Supabase** — base de dados/API de conteúdo (catálogo de hinos e liturgia), preparada para futuras sincronizações e pesquisa online.
 
 ## Créditos
 
