@@ -365,6 +365,7 @@ const svg = (inner, extra = '') =>
 export const ICON = {
   search: svg('<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/>'),
   back: svg('<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>'),
+  home: svg('<path d="M3.5 10.8 12 3.6l8.5 7.2"/><path d="M5.8 9.6v10.8h12.4V9.6"/><path d="M10 20.4v-5.6h4v5.6"/>'),
   right: svg('<path d="m9 6 6 6-6 6"/>'),
   left: svg('<path d="m15 6-6 6 6 6"/>'),
   star: svg('<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/>'),

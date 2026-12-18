@@ -57,6 +57,7 @@ export function renderHymn(root, code, num) {
   root.innerHTML = `
     <header class="hymn-bar" id="hymn-bar">
       <button type="button" class="icon-btn" data-action="back" aria-label="Voltar">${ICON.back}</button>
+      <a class="icon-btn" href="#/" aria-label="Início" title="Início">${ICON.home}</a>
       <div class="bar-title">
         <span class="bar-num">${esc(hymn.number)}</span>
         <span class="bar-lang">${esc(hymn.language)}</span>
@@ -608,6 +609,7 @@ export function renderShare(root, code, num) {
   root.innerHTML = `
     <header class="appbar simple">
       <a class="icon-btn" href="${hymnHash(lang, hymn.number)}" aria-label="Voltar ao hino">${ICON.back}</a>
+      <a class="icon-btn" href="#/" aria-label="Início" title="Início">${ICON.home}</a>
       <div class="appbar-title">Partilhar <span>${esc(hymn.number)}. ${esc(hymn.title)}</span></div>
     </header>
     <main class="share-view" id="conteudo">

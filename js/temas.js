@@ -113,6 +113,7 @@ export function renderTema(root, slugRaw) {
   root.innerHTML = `
     <header class="appbar simple">
       <a class="icon-btn" href="#/temas" aria-label="Voltar aos temas">${ICON.back}</a>
+      <a class="icon-btn" href="#/" aria-label="Início" title="Início">${ICON.home}</a>
       <div class="appbar-title">${esc(theme.name)}</div>
     </header>
     <main class="page" id="conteudo">
