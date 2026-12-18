@@ -5,3 +5,4 @@ site_chunks/
 site_pages/
 js_*.js
 README.md
+supabase/
