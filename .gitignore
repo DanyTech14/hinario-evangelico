@@ -1,0 +1,19 @@
+# dumps do site de referência (não usados pela aplicação)
+/site.html
+/site_chunks/
+/site_pages/
+/js_*.js
+
+# pré-visualizações e temporários
+/extracted/*.png
+
+# Python
+__pycache__/
+*.pyc
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Vercel
+.vercel

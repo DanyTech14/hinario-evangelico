@@ -1,0 +1,42 @@
+{
+  "id": "./",
+  "name": "Hinário Evangélico — IECA",
+  "short_name": "Hinário",
+  "description": "Hinário Evangélico (6ª edição): hinos em 9 línguas, liturgia e salmos responsivos — para usar no culto mesmo sem internet.",
+  "lang": "pt",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf8f5",
+  "theme_color": "#5a1a25",
+  "categories": ["books", "lifestyle", "music"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Temas",
+      "short_name": "Temas",
+      "description": "Hinos por assunto",
+      "url": "./#/temas",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Liturgia",
+      "short_name": "Liturgia",
+      "description": "Invocatórias, litanias e salmos responsivos",
+      "url": "./#/liturgia",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Hino aleatório",
+      "short_name": "Aleatório",
+      "description": "Abrir um hino ao acaso",
+      "url": "./#/aleatorio",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
