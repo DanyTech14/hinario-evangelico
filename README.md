@@ -129,7 +129,22 @@ O `sw.js` guarda em cache todos os ficheiros listados em `PRECACHE` (cache-first
 ## Publicação
 
 - **App na Vercel** — <https://hinario-evangelico-one.vercel.app/>. O projecto está ligado ao repositório GitHub: cada push para `main` faz um novo deploy de produção automaticamente. O `vercel.json` define cabeçalhos de revalidação para `sw.js`, `index.html`, `manifest.webmanifest` e `data/*.json`; o `.vercelignore` mantém fora do deploy os scripts, os ficheiros extraídos e os dumps de referência.
-- **Supabase** — base de dados/API de conteúdo (catálogo de hinos e liturgia), preparada para futuras sincronizações e pesquisa online.
+- **Supabase** — base de dados/API de conteúdo (catálogo de hinos e liturgia). Projecto `hinario-evangelico` (região West EU — Irlanda), disponível em <https://mkigaykrqvlbnfmvtzed.supabase.co>. A API REST fica em `/rest/v1/hinos` (1 092 hinos) e `/rest/v1/liturgia` (173 textos), com leitura pública (RLS activo, só `select` para `anon`) e escrita bloqueada. A chave pública (`sb_publishable_7utm6WAXYjHTBBwSDGsnYQ_U3OpnOK4`) pode ir no cliente; a chave `service_role` nunca sai do servidor.
+
+  Exemplos:
+
+  ```bash
+  BASE="https://mkigaykrqvlbnfmvtzed.supabase.co/rest/v1"
+  KEY="sb_publishable_7utm6WAXYjHTBBwSDGsnYQ_U3OpnOK4"
+
+  # hino 250 em português
+  curl "$BASE/hinos?language=eq.Portugu%C3%AAs&number=eq.250" -H "apikey: $KEY"
+
+  # salmos responsivos em cokwe, por ordem de número
+  curl "$BASE/liturgia?type=eq.salmo&language=eq.Cokwe&order=number" -H "apikey: $KEY"
+  ```
+
+  A app continua *offline-first* e não depende do Supabase para funcionar: os ficheiros em `data/` servem de origem local e o Supabase fica como API online para futuras sincronizações e pesquisa.
 
 ## Créditos
 
