@@ -1,11 +1,12 @@
 import {
-  S, THEMES, ICON, esc, loadPrefs, loadHymns, loadLiturgia, applyTheme, getTheme, setTheme,
-  toggleFav, isFav, toast, hymnHash,
+  S, THEMES, CODE_LANG, ICON, esc, loadPrefs, loadHymns, loadLiturgia, applyTheme, getTheme, setTheme,
+  toggleFav, isFav, toast, hymnHash, findHymn,
 } from './core.js';
 import { renderHome } from './home.js';
 import { renderHymn, renderShare, renderMissing } from './hymn.js';
 import { renderTemas, renderTema } from './temas.js';
 import { renderLiturgia, renderLiturgiaItem } from './liturgia.js';
+import { trackView, trackInstall } from './analytics.js';
 
 const app = document.getElementById('app');
 const modalRoot = document.getElementById('modal-root');
@@ -29,6 +30,26 @@ function closeModals() {
   document.body.classList.remove('modal-open');
 }
 
+function trackRoute(segs) {
+  const r = segs[0] || '';
+  if (r === 'aleatorio') return;
+  if ((r === 'hino' || r === 'partilhar') && segs[1] && segs[2]) {
+    const lang = CODE_LANG[segs[1]] || segs[1];
+    const h = findHymn(lang, segs[2]);
+    trackView({ route: r, lang: h ? h.language : lang, ref: segs[2], label: h ? h.title : null });
+  } else if (r === 'temas' && segs[1]) {
+    const t = S.themeBySlug.get(segs[1]);
+    trackView({ route: 'tema', ref: segs[1], label: t ? t.name : null });
+  } else if (r === 'liturgia' && segs[1]) {
+    const item = S.litById.get(segs[1]);
+    trackView({ route: 'liturgia_item', ref: segs[1], lang: item ? item.language : null, label: item ? item.title : null });
+  } else if (r === 'temas' || r === 'liturgia' || r === 'favoritos' || r === 'procura') {
+    trackView({ route: r });
+  } else {
+    trackView({ route: 'home' });
+  }
+}
+
 function render() {
   if (typeof currentCleanup === 'function') {
     try {
@@ -44,6 +65,7 @@ function render() {
   const { segs, query } = parseHash();
   const r = segs[0] || '';
   window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  trackRoute(segs);
 
   if (r === 'hino' && segs[1] && segs[2]) {
     currentCleanup = renderHymn(app, segs[1], segs[2]);
@@ -323,6 +345,7 @@ window.addEventListener('appinstalled', () => {
   deferredPrompt = null;
   installBar.hidden = true;
   document.body.classList.remove('has-install-bar');
+  trackInstall();
   toast('Hinário instalado. Já podes abrir pelo ícone.', { ms: 3200 });
 });
 

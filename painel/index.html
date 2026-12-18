@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#5a1a25">
+<title>Painel — Hinário Evangélico</title>
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+<style>
+  @font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url('/fonts/cormorant-normal-latin.woff2') format('woff2')}
+  @font-face{font-family:'Karla';font-style:normal;font-weight:400 800;font-display:swap;src:url('/fonts/karla-normal-latin.woff2') format('woff2')}
+  :root{--bg:#f4f0ea;--card:#fff;--ink:#3a2e20;--mute:#776a59;--wine:#5a1a25;--wine-d:#400f1b;--wine-l:#702132;--gold:#c08a34;--gold-l:#e3ac50;--line:#e7ddcf;--soft:#f7f2ea;--ok:#3f7a4a;--err:#a8322c;--r:16px}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:'Karla',ui-sans-serif,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;min-height:100vh}
+  button{font:inherit;cursor:pointer}
+  input{font:inherit}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  [hidden]{display:none!important}
+
+  /* ---------- login ---------- */
+  .login{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 15% 0%,#7c2638 0%,#5a1a25 42%,#360b15 100%)}
+  .login-card{width:100%;max-width:400px;background:#fffdf9;border-radius:24px;padding:36px 30px 30px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.38)}
+  .login-card img{width:76px;height:76px;border-radius:19px;box-shadow:0 10px 24px rgba(64,15,27,.28);margin-bottom:16px}
+  .login-card h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:2.2rem;font-weight:700;color:var(--wine-d);line-height:1.05}
+  .login-card p.sub{color:var(--mute);font-size:.95rem;margin:6px 0 22px}
+  .login-card form{display:flex;flex-direction:column;gap:10px}
+  .login-card input{width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:0 14px;font-size:1.05rem;letter-spacing:.06em;text-align:center;color:var(--ink);outline:none;text-transform:uppercase}
+  .login-card input:focus{border-color:var(--wine);box-shadow:0 0 0 4px rgba(90,26,37,.12)}
+  .login-card button[type=submit]{height:50px;border:0;border-radius:12px;background:var(--wine);color:#fff8ec;font-weight:800;font-size:1rem;letter-spacing:.02em;transition:background .15s}
+  .login-card button[type=submit]:hover{background:var(--wine-l)}
+  .login-card button[type=submit]:disabled{opacity:.6;cursor:wait}
+  .login-err{min-height:1.3em;color:var(--err);font-size:.9rem;font-weight:700}
+  .login-note{margin-top:14px;color:var(--mute);font-size:.8rem}
+
+  /* ---------- dashboard ---------- */
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+  .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+  .top .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .top .brand img{width:42px;height:42px;border-radius:11px;flex:none}
+  .top h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.9rem;font-weight:700;line-height:1;color:var(--wine-d)}
+  .top h1 small{display:block;font-family:'Karla',sans-serif;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+  .top .spacer{flex:1}
+  .iconbtn{height:42px;padding:0 16px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:.9rem;display:inline-flex;align-items:center;gap:8px;transition:border-color .15s,background .15s}
+  .iconbtn:hover{border-color:var(--wine);background:#fff}
+  .iconbtn svg{width:17px;height:17px}
+  .iconbtn.primary{background:var(--wine);border-color:var(--wine);color:#fff8ec}
+  .iconbtn.primary:hover{background:var(--wine-l)}
+  .iconbtn:disabled{opacity:.55;cursor:wait}
+  .bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+  .chips{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+  .chips button{border:0;background:none;height:36px;padding:0 15px;border-radius:9px;font-weight:700;font-size:.9rem;color:var(--mute)}
+  .chips button.on{background:var(--wine);color:#fff8ec}
+  .stamp{color:var(--mute);font-size:.85rem;margin-left:auto}
+  .banner{display:none;margin-bottom:16px;padding:12px 16px;border-radius:12px;background:#fbe9e6;border:1px solid #f0c9c4;color:#8c2b24;font-weight:700;font-size:.92rem}
+  .banner.show{display:block}
+
+  .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 17px}
+  .kpi .lbl{font-size:.73rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--mute)}
+  .kpi .num{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:2.5rem;line-height:1.05;color:var(--wine-d);margin-top:6px}
+  .kpi .sub{font-size:.83rem;color:var(--mute);margin-top:3px}
+  .kpi.hi{background:linear-gradient(140deg,var(--wine-l),var(--wine-d));border-color:transparent;color:#f6ead8}
+  .kpi.hi .lbl{color:var(--gold-l)}
+  .kpi.hi .num{color:#fff6e6}
+  .kpi.hi .sub{color:#e9d6bb}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 20px 18px;min-width:0}
+  .card h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.5rem;font-weight:700;color:var(--wine-d);line-height:1.1;margin-bottom:14px;display:flex;align-items:baseline;gap:8px}
+  .card h2 small{font-family:'Karla',sans-serif;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+  .full{margin-bottom:16px}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}
+  .empty-note{color:var(--mute);font-size:.92rem;padding:10px 0}
+
+  .chart{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.82rem;color:var(--mute);margin:-6px 0 10px}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .legend .l1 i{background:rgba(90,26,37,.35)}
+  .legend .l2 i{background:var(--gold)}
+
+  /* lists */
+  .list{display:flex;flex-direction:column;gap:9px}
+  .row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;font-size:.95rem}
+  .row .name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+  .row .name small{display:block;font-weight:500;color:var(--mute);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .val{font-weight:800;font-variant-numeric:tabular-nums;color:var(--wine-d);font-size:.9rem;white-space:nowrap}
+  .row .val small{font-weight:600;color:var(--mute);margin-left:4px}
+  .meter{grid-column:1/-1;height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:-4px}
+  .meter span{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--wine),var(--wine-l))}
+
+  /* hymns table */
+  .hymns{display:flex;flex-direction:column;gap:2px}
+  .hymn{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 8px;border-radius:11px}
+  .hymn:nth-child(-n+3) .pos{background:var(--gold);color:var(--wine-d)}
+  .hymn:hover{background:var(--soft)}
+  .pos{width:30px;height:30px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:800;font-size:.85rem;color:var(--mute)}
+  .hymn .title{font-weight:700;font-size:.98rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical}
+  .hymn .meta{font-size:.8rem;color:var(--mute);margin-top:2px}
+  .hymn .meta b{color:var(--wine);font-weight:800}
+  .hymn .cnt{text-align:right;min-width:92px}
+  .hymn .cnt b{display:block;font-size:1.12rem;font-weight:800;color:var(--wine-d);font-variant-numeric:tabular-nums;line-height:1.1}
+  .hymn .cnt small{font-size:.74rem;color:var(--mute)}
+  .hymn .barwrap{grid-column:2/-1;height:5px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:-4px}
+  .hymn .barwrap span{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--gold-l))}
+
+  /* feed */
+  .feed{display:flex;flex-direction:column}
+  .fitem{display:grid;grid-template-columns:74px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--soft);font-size:.93rem}
+  .fitem:last-child{border-bottom:0}
+  .fitem time{color:var(--mute);font-size:.8rem;font-weight:700;padding-top:2px}
+  .fitem .what{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fitem .where{color:var(--mute);font-size:.8rem;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  .loading{opacity:.55;pointer-events:none}
+  footer{margin-top:26px;text-align:center;color:var(--mute);font-size:.8rem}
+
+  @media (max-width: 960px){
+    .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width: 640px){
+    .wrap{padding:16px 14px 48px}
+    .top h1{font-size:1.55rem}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .kpi{padding:13px 14px}
+    .kpi .num{font-size:2.05rem}
+    .grid,.grid3{grid-template-columns:minmax(0,1fr);gap:12px}
+    .card{padding:16px 15px}
+    .stamp{margin-left:0;width:100%}
+    .hymn{grid-template-columns:28px minmax(0,1fr) auto;gap:9px;padding:9px 2px}
+    .hymn .cnt{min-width:64px}
+    .pos{width:26px;height:26px;font-size:.78rem}
+  }
+</style>
+</head>
+<body>
+
+<section class="login" id="login">
+  <div class="login-card">
+    <img src="/icons/icon-192.png" alt="">
+    <h1>Painel do Hinário</h1>
+    <p class="sub">Estatísticas de utilização da app</p>
+    <form id="login-form" autocomplete="off">
+      <label class="sr" for="key">Código de acesso</label>
+      <input id="key" name="key" type="password" placeholder="Código de acesso" autocomplete="current-password" required>
+      <div class="login-err" id="login-err" role="alert"></div>
+      <button type="submit" id="login-btn">Entrar</button>
+    </form>
+    <p class="login-note">Uso interno · página não indexada</p>
+  </div>
+</section>
+
+<div class="wrap" id="dash" hidden>
+  <header class="top">
+    <div class="brand">
+      <img src="/icons/icon-192.png" alt="">
+      <h1><small>Painel</small>Hinário Evangélico</h1>
+    </div>
+    <div class="spacer"></div>
+    <button type="button" class="iconbtn" id="refresh" title="Actualizar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20v-4h-4"/></svg>
+      Actualizar
+    </button>
+    <button type="button" class="iconbtn" id="logout">Sair</button>
+  </header>
+
+  <div class="bar">
+    <div class="chips" id="chips" role="tablist" aria-label="Período">
+      <button type="button" data-days="7" role="tab">7 dias</button>
+      <button type="button" data-days="14" role="tab">14 dias</button>
+      <button type="button" data-days="30" role="tab">30 dias</button>
+      <button type="button" data-days="90" role="tab">90 dias</button>
+    </div>
+    <span class="stamp" id="stamp"></span>
+  </div>
+
+  <div class="banner" id="banner" role="alert"></div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <section class="card full">
+    <h2>Visitas por dia <small id="chart-sub"></small></h2>
+    <div class="legend"><span class="l1"><i></i>Visualizações</span><span class="l2"><i></i>Pessoas</span></div>
+    <div id="chart"></div>
+  </section>
+
+  <section class="card full">
+    <h2>Hinos mais abertos <small id="hymns-sub"></small></h2>
+    <div class="hymns" id="hymns"></div>
+  </section>
+
+  <div class="grid">
+    <section class="card"><h2>Países <small>de onde acedem</small></h2><div class="list" id="countries"></div></section>
+    <section class="card"><h2>Cidades <small>de onde acedem</small></h2><div class="list" id="cities"></div></section>
+  </div>
+
+  <div class="grid3">
+    <section class="card"><h2>Dispositivos</h2><div class="list" id="devices"></div></section>
+    <section class="card"><h2>Sistemas</h2><div class="list" id="systems"></div></section>
+    <section class="card"><h2>Navegadores</h2><div class="list" id="browsers"></div></section>
+  </div>
+
+  <div class="grid3">
+    <section class="card"><h2>Línguas dos hinos</h2><div class="list" id="langs"></div></section>
+    <section class="card"><h2>Temas mais consultados</h2><div class="list" id="temas"></div></section>
+    <section class="card"><h2>Liturgia mais lida</h2><div class="list" id="liturgia"></div></section>
+  </div>
+
+  <div class="grid">
+    <section class="card"><h2>Páginas mais vistas</h2><div class="list" id="routes"></div></section>
+    <section class="card"><h2>Origem do acesso</h2><div class="list" id="referrers"></div></section>
+  </div>
+
+  <section class="card full">
+    <h2>Últimas visitas</h2>
+    <div class="feed" id="recent"></div>
+  </section>
+
+  <footer>Dados anónimos, sem cookies · actualiza automaticamente a cada 30 s</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var SUPA = 'https://mkigaykrqvlbnfmvtzed.supabase.co/rest/v1';
+  var KEY = 'sb_publishable_7utm6WAXYjHTBBwSDGsnYQ_U3OpnOK4';
+  var LS_KEY = 'painel-key';
+  var state = { key: '', days: 30, data: null, fetchedAt: 0, busy: false };
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function n(v) { return Number(v || 0).toLocaleString('pt-PT'); }
+
+  var regionNames = null;
+  try { regionNames = new Intl.DisplayNames(['pt'], { type: 'region' }); } catch (e) {}
+  function countryName(code) {
+    if (!code || code === '??') return 'Desconhecido';
+    try { return regionNames ? regionNames.of(code) || code : code; } catch (e) { return code; }
+  }
+  var DEVICE = { mobile: 'Telemóvel', tablet: 'Tablet', desktop: 'Computador', outro: 'Outro' };
+  var ROUTE = {
+    home: 'Início', hino: 'Hino', liturgia: 'Liturgia', liturgia_item: 'Texto de liturgia',
+    temas: 'Temas', tema: 'Tema', partilhar: 'Partilhar', favoritos: 'Favoritos', procura: 'Pesquisa',
+  };
+
+  function relTime(iso) {
+    var t = new Date(iso).getTime();
+    if (!isFinite(t)) return '';
+    var s = Math.max(0, Math.round((Date.now() - t) / 1000));
+    if (s < 60) return 'agora';
+    if (s < 3600) return 'há ' + Math.floor(s / 60) + ' min';
+    if (s < 86400) return 'há ' + Math.floor(s / 3600) + ' h';
+    if (s < 172800) return 'ontem';
+    try {
+      return new Intl.DateTimeFormat('pt-PT', { timeZone: 'Africa/Luanda', day: '2-digit', month: '2-digit' }).format(new Date(t));
+    } catch (e) {
+      return new Date(t).toLocaleDateString('pt-PT');
+    }
+  }
+  function clockTime(d) {
+    try { return new Intl.DateTimeFormat('pt-PT', { timeZone: 'Africa/Luanda', hour: '2-digit', minute: '2-digit' }).format(d); }
+    catch (e) { return d.toLocaleTimeString('pt-PT').slice(0, 5); }
+  }
+
+  function emptyList(msg) { return '<p class="empty-note">' + esc(msg) + '</p>'; }
+
+  function listHtml(items, labelFn, subFn, opts) {
+    if (!items || !items.length) return emptyList('Ainda sem dados.');
+    var max = 1;
+    items.forEach(function (it) { max = Math.max(max, it.views || 0); });
+    return items.map(function (it) {
+      var pct = Math.max(4, Math.round(((it.views || 0) / max) * 100));
+      var sub = subFn ? subFn(it) : '';
+      var val = opts && opts.suffix ? n(it.views) + '<small>' + opts.suffix + '</small>' : n(it.views);
+      return '<div class="row"><span class="name">' + esc(labelFn(it)) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><span class="val">' + val + '</span><span class="meter"><span style="width:' + pct + '%"></span></span></div>';
+    }).join('');
+  }
+
+  function chartSvg(daily) {
+    if (!daily || !daily.length) return emptyList('Ainda sem dados.');
+    var W = 860, H = 250, L = 40, R = 10, T = 12, B = 28;
+    var iw = W - L - R, ih = H - T - B;
+    var max = 1;
+    daily.forEach(function (d) { max = Math.max(max, d.views || 0, d.visitors || 0); });
+    var steps = 4;
+    var nice = Math.ceil(max / steps) * steps || 1;
+    var nD = daily.length;
+    var slot = iw / nD;
+    var bw = Math.max(2, Math.min(22, slot * 0.55));
+    var svg = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Gráfico de visitas por dia">';
+    for (var g = 0; g <= steps; g++) {
+      var gy = T + ih - (ih * g) / steps;
+      var gv = Math.round((nice * g) / steps);
+      svg += '<line x1="' + L + '" y1="' + gy + '" x2="' + (W - R) + '" y2="' + gy + '" stroke="#eee6da" stroke-width="1"/>';
+      svg += '<text x="' + (L - 7) + '" y="' + (gy + 4) + '" text-anchor="end" font-size="11" fill="#8a7c69" font-family="Karla,sans-serif">' + gv + '</text>';
+    }
+    var linePts = [];
+    var labelStep = Math.max(1, Math.ceil(nD / 10));
+    daily.forEach(function (d, i) {
+      var cx = L + slot * i + slot / 2;
+      var hv = Math.max(0, ((d.views || 0) / nice) * ih);
+      var y = T + ih - hv;
+      if (d.views > 0) svg += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hv.toFixed(1) + '" rx="' + Math.min(4, bw / 2).toFixed(1) + '" fill="#5a1a25" fill-opacity=".38"/>';
+      var vy = T + ih - ((d.visitors || 0) / nice) * ih;
+      linePts.push(cx.toFixed(1) + ',' + vy.toFixed(1));
+      var dc = cx > W - 70;
+      svg += '<circle cx="' + cx.toFixed(1) + '" cy="' + vy.toFixed(1) + '" r="' + (d.visitors ? 3.2 : 0) + '" fill="#c08a34"/>';
+      if (i % labelStep === 0 || i === nD - 1) {
+        var parts = String(d.day).split('-');
+        svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="' + (dc ? 'end' : 'middle') + '" font-size="11" fill="#8a7c69" font-family="Karla,sans-serif">' + parts[2] + '/' + parts[1] + '</text>';
+      }
+      svg += '<rect x="' + (L + slot * i).toFixed(1) + '" y="' + T + '" width="' + slot.toFixed(1) + '" height="' + ih + '" fill="transparent"><title>' + parts2(d.day) + ': ' + n(d.views) + ' visualizações · ' + n(d.visitors) + ' pessoas</title></rect>';
+    });
+    svg += '<polyline points="' + linePts.join(' ') + '" fill="none" stroke="#c08a34" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>';
+    svg += '</svg>';
+    return svg;
+  }
+  function parts2(day) {
+    var p = String(day).split('-');
+    return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : day;
+  }
+
+  function render(data) {
+    state.data = data;
+    var t = data.totals || {};
+    var period = 'últimos ' + data.period_days + ' dias';
+    $('kpis').innerHTML =
+      '<div class="kpi hi"><div class="lbl">Pessoas</div><div class="num">' + n(t.visitors) + '</div><div class="sub">únicos · ' + esc(period) + '</div></div>' +
+      '<div class="kpi"><div class="lbl">Visualizações</div><div class="num">' + n(t.views) + '</div><div class="sub">' + esc(period) + '</div></div>' +
+      '<div class="kpi"><div class="lbl">Hinos abertos</div><div class="num">' + n(t.hymns) + '</div><div class="sub">' + esc(period) + '</div></div>' +
+      '<div class="kpi"><div class="lbl">Hoje</div><div class="num">' + n(t.today_views) + '</div><div class="sub">' + n(t.today_visitors) + ' ' + (t.today_visitors === 1 ? 'pessoa' : 'pessoas') + '</div></div>' +
+      '<div class="kpi"><div class="lbl">Instalações</div><div class="num">' + n(t.installs) + '</div><div class="sub">' + esc(period) + '</div></div>';
+
+    $('chart-sub').textContent = data.period_days + ' dias';
+    $('chart').innerHTML = chartSvg(data.daily);
+
+    var hymns = data.top_hymns || [];
+    $('hymns-sub').textContent = hymns.length ? 'top ' + hymns.length : '';
+    if (!hymns.length) {
+      $('hymns').innerHTML = emptyList('Ainda ninguém abriu hinos neste período.');
+    } else {
+      var maxH = hymns[0].views || 1;
+      $('hymns').innerHTML = hymns.map(function (h, i) {
+        var pct = Math.max(4, Math.round((h.views / maxH) * 100));
+        var meta = (h.ref ? 'N.º ' + esc(h.ref) : '') + (h.lang ? (h.ref ? ' · ' : '') + esc(h.lang) : '');
+        return '<div class="hymn">' +
+          '<span class="pos">' + (i + 1) + '</span>' +
+          '<div><div class="title">' + esc(h.label || 'Hino sem título') + '</div><div class="meta">' + meta + '</div></div>' +
+          '<div class="cnt"><b>' + n(h.views) + '</b><small>' + n(h.views) + (h.views === 1 ? ' abertura' : ' aberturas') + ' · ' + n(h.visitors) + ' ' + (h.visitors === 1 ? 'pessoa' : 'pessoas') + '</small></div>' +
+          '<div class="barwrap"><span style="width:' + pct + '%"></span></div>' +
+          '</div>';
+      }).join('');
+    }
+
+    $('countries').innerHTML = listHtml(data.top_countries, function (c) { return countryName(c.country); }, function (c) { return n(c.visitors) + (c.visitors === 1 ? ' pessoa' : ' pessoas'); });
+    $('cities').innerHTML = listHtml(data.top_cities, function (c) { return c.city; }, function (c) { return countryName(c.country); });
+    $('devices').innerHTML = listHtml(data.devices, function (d) { return DEVICE[d.device] || d.device; });
+    $('systems').innerHTML = listHtml(data.systems, function (o) { return o.os; });
+    $('browsers').innerHTML = listHtml(data.browsers, function (b) { return b.browser; });
+    $('langs').innerHTML = listHtml(data.top_langs, function (l) { return l.lang; });
+    $('temas').innerHTML = listHtml(data.top_temas, function (x) { return x.label || x.ref; });
+    $('liturgia').innerHTML = listHtml(data.top_liturgia, function (x) { return x.label || x.ref; }, function (x) { return x.lang || ''; });
+    $('routes').innerHTML = listHtml(data.routes, function (r) { return ROUTE[r.route] || r.route; }, function (r) { return n(r.visitors) + (r.visitors === 1 ? ' pessoa' : ' pessoas'); });
+    $('referrers').innerHTML = listHtml(data.referrers, function (r) { return r.source === 'direto' ? 'Direto / link partilhado' : r.source; });
+
+    var recent = data.recent || [];
+    if (!recent.length) {
+      $('recent').innerHTML = emptyList('Ainda sem visitas registadas.');
+    } else {
+      $('recent').innerHTML = recent.map(function (e) {
+        var what;
+        if (e.event === 'install') what = 'Instalou a app';
+        else if (e.route === 'hino') what = 'Abriu o hino ' + (e.ref ? e.ref + (e.label ? ' · ' + e.label : '') : (e.label || ''));
+        else if (e.route === 'partilhar') what = 'Partilhou ' + (e.ref ? 'o hino ' + e.ref : 'um hino');
+        else if (e.route === 'tema') what = 'Tema: ' + (e.label || e.ref || '');
+        else if (e.route === 'liturgia_item') what = 'Liturgia: ' + (e.label || e.ref || '');
+        else what = (ROUTE[e.route] || 'Início');
+        var parts = [];
+        if (e.lang) parts.push(e.lang);
+        if (e.city) parts.push(e.city + (e.country ? ', ' + countryName(e.country) : ''));
+        else if (e.country) parts.push(countryName(e.country));
+        if (e.device) parts.push(DEVICE[e.device] || e.device);
+        return '<div class="fitem"><time>' + esc(relTime(e.at)) + '</time><div><div class="what">' + esc(what) + '</div>' + (parts.length ? '<div class="where">' + esc(parts.join(' · ')) + '</div>' : '') + '</div></div>';
+      }).join('');
+    }
+
+    state.fetchedAt = Date.now();
+    updateStamp();
+  }
+
+  function updateStamp() {
+    if (!state.fetchedAt) return;
+    $('stamp').textContent = 'Actualizado às ' + clockTime(new Date(state.fetchedAt));
+  }
+
+  function showBanner(msg) {
+    var b = $('banner');
+    b.textContent = msg || '';
+    b.classList.toggle('show', !!msg);
+  }
+
+  function api(days) {
+    return fetch(SUPA + '/rpc/painel_stats', {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_key: state.key, p_days: days }),
+    }).then(function (res) {
+      if (res.status === 401 || res.status === 403 || res.status === 400) {
+        var err = new Error('auth');
+        err.code = 'auth';
+        throw err;
+      }
+      if (!res.ok) throw new Error('http ' + res.status);
+      return res.json();
+    });
+  }
+
+  function load(silent) {
+    if (state.busy) return Promise.resolve();
+    state.busy = true;
+    $('refresh').disabled = true;
+    $('dash').classList.toggle('loading', !silent && !state.data);
+    if (!silent) showBanner('');
+    return api(state.days).then(function (data) {
+      render(data);
+      showBanner('');
+    }).catch(function (err) {
+      if (err && err.code === 'auth') {
+        sessionStorage.removeItem(LS_KEY);
+        state.key = '';
+        $('dash').hidden = true;
+        $('login').hidden = false;
+        $('login-err').textContent = 'Código inválido ou expirado. Tenta outra vez.';
+      } else {
+        showBanner('Não foi possível actualizar agora. Verifica a ligação à internet.');
+      }
+    }).finally(function () {
+      state.busy = false;
+      $('refresh').disabled = false;
+      $('dash').classList.remove('loading');
+    });
+  }
+
+  function openDash() {
+    $('login').hidden = true;
+    $('dash').hidden = false;
+    renderChips();
+    load(false);
+  }
+
+  function renderChips() {
+    Array.prototype.forEach.call($('chips').querySelectorAll('button'), function (b) {
+      var on = Number(b.dataset.days) === state.days;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+  }
+
+  $('login-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var val = $('key').value.trim().toUpperCase();
+    if (!val) return;
+    $('login-err').textContent = '';
+    $('login-btn').disabled = true;
+    $('login-btn').textContent = 'A entrar…';
+    state.key = val;
+    api(state.days).then(function (data) {
+      sessionStorage.setItem(LS_KEY, val);
+      $('key').value = '';
+      openDash();
+      render(data);
+    }).catch(function (err) {
+      state.key = '';
+      $('login-err').textContent = err && err.code === 'auth' ? 'Código errado. Confirma e tenta de novo.' : 'Sem ligação ao servidor. Tenta de novo.';
+    }).finally(function () {
+      $('login-btn').disabled = false;
+      $('login-btn').textContent = 'Entrar';
+    });
+  });
+
+  $('chips').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-days]');
+    if (!b) return;
+    state.days = Number(b.dataset.days);
+    renderChips();
+    load(true);
+  });
+
+  $('refresh').addEventListener('click', function () { load(true); });
+
+  $('logout').addEventListener('click', function () {
+    sessionStorage.removeItem(LS_KEY);
+    state.key = '';
+    state.data = null;
+    $('dash').hidden = true;
+    $('login').hidden = false;
+    $('login-err').textContent = '';
+    $('key').focus();
+  });
+
+  var saved = sessionStorage.getItem(LS_KEY);
+  if (saved) {
+    state.key = saved;
+    openDash();
+  } else {
+    $('key').focus();
+  }
+
+  setInterval(function () {
+    if (state.key && !document.hidden) load(true);
+  }, 30000);
+  setInterval(updateStamp, 15000);
+  window.addEventListener('online', function () {
+    if (state.key) load(true);
+  });
+})();
+</script>
+</body>
+</html>

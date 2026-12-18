@@ -1,6 +1,6 @@
 /* Service worker — offline-first precache for the Hinário Evangélico PWA.
    Bump VERSION whenever any precached asset changes so clients pick up the update. */
-const VERSION = 'hinario-v13';
+const VERSION = 'hinario-v14';
 const PRECACHE = [
   './',
   'index.html',
@@ -13,6 +13,7 @@ const PRECACHE = [
   'js/hymn.js',
   'js/temas.js',
   'js/liturgia.js',
+  'js/analytics.js',
   'data/hinos.json',
   'data/liturgia.json',
   'fonts/cormorant-normal-latin.woff2',
@@ -60,6 +61,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith('/sw.js')) return;
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/painel')) return;
 
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {

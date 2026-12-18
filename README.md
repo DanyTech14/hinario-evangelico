@@ -146,6 +146,14 @@ O `sw.js` guarda em cache todos os ficheiros listados em `PRECACHE` (cache-first
 
   A app continua *offline-first* e não depende do Supabase para funcionar: os ficheiros em `data/` servem de origem local e o Supabase fica como API online para futuras sincronizações e pesquisa.
 
+## Estatísticas de utilização
+
+A app regista visitas anónimas (sem cookies, sem dados pessoais) através de `js/analytics.js`: cada dispositivo recebe um identificador aleatório guardado em `localStorage` (`hinario-vid`), e os eventos (página aberta, hino, tema, liturgia, instalação) ficam em fila offline até haver internet. Quando há ligação, são enviados em lote para a função `api/track.js` (`POST /api/track`), que acrescenta país/cidade (cabeçalhos geográficos da Vercel) e dispositivo/navegador/sistema (a partir do *user agent*) e grava na tabela `public.analytics_events` do Supabase através da função SQL `registar_eventos` (idempotente por `eid`).
+
+O painel de consulta é uma página estática fora da app — **`/painel/`** —, não ligada em lado nenhum, marcada com `noindex, nofollow` (meta tag + cabeçalho `X-Robots-Tag` no `vercel.json`), não pré-cacheada no service worker e protegida por código de acesso. O acesso aos dados é feito pela função SQL `painel_stats(p_key, p_days)` (SECURITY DEFINER), que só responde se o código corresponder ao hash SHA-256 guardado na tabela privada `public.painel_config`; em caso de erro devolve `unauthorized`. Mostra: pessoas e visualizações por período (7/14/30/90 dias), hinos mais abertos, países e cidades, dispositivos, sistemas, navegadores, línguas, temas, liturgia, páginas, origem do acesso e últimas visitas. Actualiza sozinho a cada 30 s.
+
+Para mudar o código de acesso, gera o hash SHA-256 do novo código (ex.: `python -c "import hashlib;print(hashlib.sha256(b'NOVO-CODIGO').hexdigest())"`) e actualiza `public.painel_config` (`where key = 'stats_key_sha256'`).
+
 ## Créditos
 
 - Conteúdo: *Hinário Evangélico*, 6.ª edição — Igreja Evangélica Congregacional em Angola (IECA).
