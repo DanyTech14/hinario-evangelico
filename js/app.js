@@ -327,12 +327,6 @@ window.addEventListener('appinstalled', () => {
 });
 
 // ---------------------------------------------------------------------------
-// online / offline notice
-// ---------------------------------------------------------------------------
-window.addEventListener('offline', () => toast('Sem internet — o hinário continua disponível.', { ms: 3000 }));
-window.addEventListener('online', () => toast('De volta à internet.', { ms: 1800 }));
-
-// ---------------------------------------------------------------------------
 // service worker
 // ---------------------------------------------------------------------------
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
